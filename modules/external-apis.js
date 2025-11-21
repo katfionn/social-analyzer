@@ -63,23 +63,28 @@ async function get_words_info (all_words, words_info) {
 
 async function check_engines (req, info) {
   try {
-    if (helper.google_api_key === '' || helper.google_api_cs === '') {
+    if (helper.getSerperApiKey() === '') {
       return
     }
-    const url = 'https://www.googleapis.com/customsearch/v1?key={0}&cx={1}&q={2}'.replace('{0}', helper.google_api_key).replace('{1}', helper.google_api_cs).replace('{2}', req.body.string)
-    const response = await helper.get_url_wrapper_json(url)
+    const url = 'https://google.serper.dev/search'
+    const body = JSON.stringify({
+      q: req.body.string
+    })
+    const response = await helper.post_url_wrapper_json(url, body, {
+      headers: {
+        'X-API-KEY': helper.getSerperApiKey(),
+        'Content-Type': 'application/json'
+      }
+    }, req.body.uuid)
     if (response.data !== '') {
       try {
-        info.original = response.data.queries.request[0].searchTerms
-      } catch (e) {}
-      try {
-        info.corrected = response.data.spelling.correctedQuery
+        info.original = response.data.searchParameters.q
       } catch (e) {}
       try {
         info.total = response.data.searchInformation.totalResults
       } catch (e) {}
       try {
-        response.data.items.forEach(function (item) {
+        response.data.organic.forEach(function (item) {
           info.items.push({
             title: item.title,
             snippet: item.snippet
@@ -87,11 +92,7 @@ async function check_engines (req, info) {
         })
       } catch (e) {}
       try {
-        if (info.total === 0 && info.corrected !== '') {
-          info.checking = info.original + ' [Error]<br>Try this: ' + info.corrected
-        } else if (info.total > 0 && info.corrected !== '') {
-          info.checking = info.original + ' [Good]<br>Suggested word: ' + info.corrected + '<br>Total lookups: ' + info.total
-        } else if (info.total > 0 && info.corrected === '') {
+        if (info.total > 0) {
           info.checking = info.original + ' [Good]<br>Total lookups: ' + info.total
         } else {
           info.checking = 'Using ' + info.original + ' with no lookups'
@@ -121,11 +122,19 @@ async function custom_search_ouputs_website (uuid, name, key) {
     try {
       const results = []
       helper.log_to_file_queue(uuid, '[Custom Search Using] ' + key)
-      const url = 'https://www.googleapis.com/customsearch/v1?key={0}&cx={1}&q={2}:{3}'.replace('{0}', helper.google_api_key).replace('{1}', helper.google_api_cs).replace('{2}', key).replace('{3}', name)
-      const response = await helper.get_url_wrapper_json(url)
+      const url = 'https://google.serper.dev/search'
+      const body = JSON.stringify({
+        q: name + ' site:' + key
+      })
+      const response = await helper.post_url_wrapper_json(url, body, {
+        headers: {
+          'X-API-KEY': helper.getSerperApiKey(),
+          'Content-Type': 'application/json'
+        }
+      }, uuid)
       if (response.data !== '') {
-        if ('items' in response.data) {
-          response.data.items.forEach((key) => {
+        if ('organic' in response.data) {
+          response.data.organic.forEach((key) => {
             results.push({
               site: helper.get_site_from_url(key.link),
               link: key.link,

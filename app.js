@@ -167,44 +167,46 @@ app.get('/get_settings', async function (req, res, next) {
   res.json({
     proxy: helper.proxy,
     user_agent: helper.header_options.headers['User-Agent'],
-    google: [helper.google_api_key.substring(0, 10) + '******', helper.google_api_cs.substring(0, 10) + '******'],
+    serper: helper.getSerperApiKey().substring(0, 10) + '******',
     websites: temp_list
   })
 })
 
 app.post('/save_settings', async function (req, res, next) {
-  await helper.websites_entries.forEach(function (value, i) {
-    helper.websites_entries[i].selected = 'false'
-  })
-  if ('websites' in req.body) {
-    if (req.body.websites.length > 0) {
-      await req.body.websites.split(',').forEach(item => {
-        helper.websites_entries[Number(item)].selected = 'true'
-      })
+  try {
+    await helper.websites_entries.forEach(function (value, i) {
+      helper.websites_entries[i].selected = 'false'
+    })
+    if ('websites' in req.body) {
+      if (req.body.websites.length > 0) {
+        await req.body.websites.split(',').forEach(item => {
+          helper.websites_entries[Number(item)].selected = 'true'
+        })
+      }
     }
-  }
-  if (req.body.google_key !== helper.google_api_key.substring(0, 10) + '******') {
-    helper.google_api_key = req.body.google_key
-  }
-  if (req.body.google_cv !== helper.google_api_cs.substring(0, 10) + '******') {
-    helper.google_api_cs = req.body.google_cv
-  }
-  if (req.body.user_agent !== helper.header_options.headers['User-Agent']) {
-    helper.header_options.headers['User-Agent'] = req.body.user_agent
-  }
-  if (req.body.proxy !== helper.proxy) {
-    helper.proxy = req.body.proxy
-  }
-
-  if (helper.proxy !== '') {
-    helper.header_options.agent = HttpsProxyAgent(helper.proxy)
-  } else {
-    if ('agent' in helper.header_options) {
-      delete helper.header_options.agent
+    if (req.body.serper_key !== helper.getSerperApiKey().substring(0, 10) + '******') {
+      helper.setSerperApiKey(req.body.serper_key)
     }
-  }
+    if (req.body.user_agent !== helper.header_options.headers['User-Agent']) {
+      helper.header_options.headers['User-Agent'] = req.body.user_agent
+    }
+    if (req.body.proxy !== helper.proxy) {
+      helper.proxy = req.body.proxy
+    }
 
-  res.json('Done')
+    if (helper.proxy && helper.proxy !== '') {
+      helper.header_options.agent = HttpsProxyAgent(helper.proxy)
+    } else {
+      if ('agent' in helper.header_options) {
+        delete helper.header_options.agent
+      }
+    }
+
+    res.json('Done')
+  } catch (e) {
+    console.error('Error in /save_settings:', e);
+    res.json('Error')
+  }
 })
 
 app.get('/generate', async function (req, res, next) {

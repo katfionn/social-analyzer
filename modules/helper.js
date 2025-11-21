@@ -1,7 +1,6 @@
-const verbose = false
-const global_lock = []
-const google_api_key = ''
-const google_api_cs = ''
+let verbose = false
+let global_lock = []
+let serper_api_key = ''
 const grid_url = ''
 const proxy = ''
 let tecert_file = ''
@@ -55,6 +54,22 @@ const detected_websites = {
 const header_options = {
   headers: {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:102.0) Gecko/20100101 Firefox/102.0'
+  }
+}
+
+async function post_url_wrapper_json (url, body, options, time = 2) {
+  try {
+    const requestOptions = {
+      method: 'POST',
+      headers: { ...header_options.headers, ...options.headers },
+      body: body,
+      redirect: 'follow'
+    };
+    const response = await fetch(url, requestOptions);
+    const result = await response.json();
+    return { data: result };
+  } catch (error) {
+    verbose && console.log(error);
   }
 }
 
@@ -192,7 +207,7 @@ function get_site_from_url (_url) {
 async function get_url_wrapper_json (url, time = 2) {
   try {
     const http_promise = new Promise((resolve, reject) => {
-      const request = https.https.get(url, header_options, function (res) {
+      const request = https.get(url, header_options, function (res) {
         let body = ''
         res.on('data', function (chunk) {
           body += chunk
@@ -233,7 +248,7 @@ async function get_url_wrapper_text (url, time = 2) {
   const ret = 500
   try {
     const http_promise = new Promise((resolve, reject) => {
-      const request = https.https.get(url, header_options, function (res) {
+      const request = https.get(url, header_options, function (res) {
         let body = ''
         res.on('data', function (chunk) {
           body += chunk
@@ -332,7 +347,17 @@ async function setup_tecert () {
   }
 }
 
+function setSerperApiKey(key) {
+  serper_api_key = key;
+}
+
+function getSerperApiKey() {
+  return serper_api_key;
+}
+
 export default {
+  setSerperApiKey,
+  getSerperApiKey,
   strings_pages,
   strings_titles,
   top_websites,
@@ -352,13 +377,12 @@ export default {
   parsed_json,
   verbose,
   global_lock,
-  google_api_key,
-  google_api_cs,
   grid_url,
   header_options,
   proxy,
   get_site_from_url,
   log_to_file_queue,
   get_url_wrapper_text,
-  get_url_wrapper_json
+  get_url_wrapper_json,
+  post_url_wrapper_json
 }

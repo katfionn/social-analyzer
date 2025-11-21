@@ -721,13 +721,12 @@
                 </div>
                 <input type="text" id="proxy-string" placeholder="http://host:port" />
               </div>
-              <div id="google-api">
+              <div id="serper-api">
                 <div class="div-header">
-                  <div class="div-left">Google API (Optional)</div>
+                  <div class="div-left">Serper API (Optional)</div>
                   <div class="div-right"></div>
                 </div>
-                <input type="text" id="google-api-key" placeholder="Google API Key" />
-                <input type="text" id="google-api-cs" placeholder="Google API CS" />
+                <input type="text" id="serper-api-key" placeholder="Serper API Key" />
               </div>
               <div id="detection-options">
                 <div class="div-header">
@@ -1562,8 +1561,7 @@
               $('#detection-options-list').html(temp_tr);
             }
             $('#user-agent-string').val(data.user_agent);
-            $('#google-api-key').val(data.google[0]);
-            $('#google-api-cs').val(data.google[1]);
+            $('#serper-api-key').val(data.serper);
           }
         });
       } else if (option === 'save_settings') {
@@ -1578,8 +1576,7 @@
             websites: temp_checked.join(','),
             user_agent: $('#user-agent-string').val(),
             proxy: $('#proxy-string').val(),
-            google_key: $('#google-api-key').val(),
-            google_cv: $('#google-api-cs').val(),
+            serper_key: $('#serper-api-key').val(),
           },
         }).done((data) => {
           if (data !== 'Error') {}
